@@ -38,5 +38,5 @@ throw new Response('Not Found', { status: 404 })
 2. Check `app/routes.ts` for route path conflicts
 3. Check `app/root.tsx` loader for redirect logic
 4. Run `npx react-router typegen && npx tsc --noEmit` for type issues
-5. Check `fly.toml` for proxy-level redirects (force_https)
+5. Check the Caddyfile in `deploy/systemd/` for proxy-level redirects
 6. Check browser Network tab for redirect chains

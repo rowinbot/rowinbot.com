@@ -3,7 +3,7 @@
 
 ## Project Overview
 
-Personal website for Rowin Hernandez. A full-stack SSR app with a journal (blog) powered by MDX, deployed to Fly.io via Docker.
+Personal website for Rowin Hernandez. A full-stack SSR app with a journal (blog) powered by MDX, run as a systemd service behind Caddy (see `deploy/systemd/`).
 
 ## Tech Stack
 
@@ -20,7 +20,7 @@ Personal website for Rowin Hernandez. A full-stack SSR app with a journal (blog)
 | OG Images | Satori + Resvg | - |
 | Language | TypeScript | 5.x |
 | Runtime | Node.js | >= 24.3.0 |
-| Deploy | Fly.io (Docker) | - |
+| Deploy | systemd + Caddy | - |
 
 ## Commands
 
@@ -180,11 +180,9 @@ The rules below are load-bearing and machine-enforced by `eslint.config.js`. Whe
 
 ## Deployment
 
-- **Platform**: Fly.io (region: `mad` / Madrid)
-- **Container**: Docker (node:24-bullseye-slim)
-- **Port**: 8080 (production), 3000 (development)
-- **Volume**: `/data` mounted for persistent storage
-- **Build**: Multi-stage Docker build (deps -> build -> production)
+- **Platform**: systemd service on a self-managed host, Caddy in front (`deploy/systemd/`)
+- **Port**: 4210 (production, loopback), 3000 (development)
+- **State**: none, the app is stateless
 
 ## Pitfalls
 
