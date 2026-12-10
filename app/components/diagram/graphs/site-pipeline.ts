@@ -4,7 +4,7 @@ export const SITE_PIPELINE_TITLE =
   'How this site is built: the build-time MDX content pipeline'
 
 export const SITE_PIPELINE_ARIA_LABEL =
-  "Hand-drawn architecture diagram of this site's content pipeline: MDX source for the journal and pages is bundled by a content builder using mdx-bundler, which also emits image blur data-URLs and Satori OG images as build-time side outputs; the builder writes prebuilt JSON into content/build; and an Express plus React Router v7 server on Fly.io reads that JSON at request time to render the page for the browser."
+  "Hand-drawn architecture diagram of this site's content pipeline: MDX source for the journal and pages is bundled by a content builder using mdx-bundler, which also emits image blur data-URLs and Satori OG images as build-time side outputs; the builder writes prebuilt JSON into content/build; and an Express plus React Router v7 server reads that JSON at request time to render the page for the browser."
 
 export const sitePipelineGraph: DiagramGraph = {
   nodes: [
@@ -22,7 +22,7 @@ export const sitePipelineGraph: DiagramGraph = {
       id: 'server',
       kind: 'origin',
       label: 'EXPRESS + REACT ROUTER v7',
-      sublabels: ['SSR · reads JSON at request time', 'Fly.io (mad)'],
+      sublabels: ['SSR · reads JSON at request time', 'Node, behind Caddy'],
     },
     { id: 'browser', kind: 'terminal', label: 'BROWSER', sublabels: ['page view'] },
   ],

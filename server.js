@@ -57,6 +57,16 @@ app.all(
 )
 
 const port = process.env.PORT || 3000
-app.listen(port, () =>
-  console.log(`Express server listening at http://localhost:${port}`)
+const host = process.env.HOST
+const server = app.listen(port, host, () =>
+  console.log(`Express server listening at http://${host ?? 'localhost'}:${port}`)
 )
+
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, () => {
+    console.log(`${signal} received, closing server`)
+    server.close(() => process.exit(0))
+    server.closeIdleConnections()
+    setTimeout(() => process.exit(1), 8000).unref()
+  })
+}

@@ -37,7 +37,6 @@ FROM base
 
 WORKDIR /myapp
 
-ENV FLY "true"
 ENV PORT "8080"
 
 COPY --from=production-deps /myapp/node_modules /myapp/node_modules
@@ -47,4 +46,4 @@ COPY --from=build /myapp/public /myapp/public
 
 ADD . .
 
-CMD ["npm", "start"]
+CMD ["node", "./server.js"]
