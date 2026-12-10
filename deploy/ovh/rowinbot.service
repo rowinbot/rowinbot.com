@@ -1,0 +1,40 @@
+[Unit]
+Description=rowinbot.com (React Router SSR)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=rowinbot
+Group=rowinbot
+WorkingDirectory=/opt/rowinbot/app
+EnvironmentFile=/etc/rowinbot/rowinbot.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=4210
+ExecStart=/opt/rowinbot/node/bin/node ./server.js
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=10
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

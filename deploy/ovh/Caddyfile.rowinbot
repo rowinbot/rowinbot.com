@@ -1,8 +1,15 @@
 www.rowinbot.com {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
 	redir https://rowinbot.com{uri} permanent
 }
 
 rowinbot.com {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+
 	encode zstd gzip
 
 	header {

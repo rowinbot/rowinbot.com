@@ -1,41 +1,47 @@
 # OVH deployment
 
-rowinbot.com runs as one Docker container on the OVH box, bound to `127.0.0.1:4210`, behind Caddy. The app is stateless: no volumes, no database.
+rowinbot.com runs as a systemd service on the OVH box, listening on `127.0.0.1:4210`, behind Caddy. The app is stateless: no volumes, no database. There is no Docker on the box.
 
-## Environment
+## One-time setup (root)
 
-`/etc/rowinbot/rowinbot.env`, root only (`chmod 600`), one `NAME=value` per line:
+Node 24 lives in its own prefix so the system Node stays untouched. Pick the current 24.x linux-x64 tarball from nodejs.org, verify it against the published `SHASUMS256.txt`, then:
 
+```sh
+useradd --system --home-dir /opt/rowinbot --shell /usr/sbin/nologin rowinbot
+install -d -o rowinbot -g rowinbot /opt/rowinbot
+mkdir /opt/rowinbot/node
+tar -xJf node-v24.X.Y-linux-x64.tar.xz -C /opt/rowinbot/node --strip-components=1
+runuser -u rowinbot -- git clone https://github.com/rowinbot/rowinbot.com.git /opt/rowinbot/app
+
+install -d -m 755 /etc/rowinbot
+install -m 600 /dev/null /etc/rowinbot/rowinbot.env
+install -m 644 /opt/rowinbot/app/deploy/ovh/rowinbot.service /etc/systemd/system/
+systemctl daemon-reload
 ```
-SESSION_SECRET=
-```
 
-`SESSION_SECRET` signs the theme cookie. Generate a fresh value on the box with `openssl rand -hex 32`. Changing it resets every visitor's theme cookie to the default, which is harmless.
+`/etc/rowinbot/rowinbot.env` holds one line, `SESSION_SECRET=<value>`, no quotes. Generate the value on the box with `openssl rand -hex 32`. Changing it resets every visitor's theme cookie, which is harmless.
 
 `INTERNAL_COMMAND_TOKEN` exists as a Fly secret but nothing in the codebase reads it, so it is not carried over.
 
 ## Deploy
 
-From a checkout of `main` on the box:
-
 ```sh
-docker compose -f deploy/ovh/docker-compose.yml build
-docker compose -f deploy/ovh/docker-compose.yml up -d
-curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4210/
+/opt/rowinbot/app/deploy/ovh/deploy.sh            # origin/main
+/opt/rowinbot/app/deploy/ovh/deploy.sh <ref>      # a branch or commit
 ```
 
-Roll back by rebuilding an earlier commit, or by retagging a previous image with `ROWINBOT_TAG`.
+First run: `systemctl enable --now rowinbot.service` after the first build. Roll back by passing an earlier commit to `deploy.sh`.
 
 ## Caddy
 
-Append `Caddyfile.rowinbot` to the box's Caddyfile (or import it), then `caddy validate` and `systemctl reload caddy`. If Cloudflare proxies the zone in Full (strict) mode, Caddy needs a certificate it can obtain: either DNS-01 or an origin certificate. If the port 4210 is taken on the box, change it in the compose file and the Caddyfile together.
+Append `Caddyfile.rowinbot` to the box's Caddyfile, `caddy validate`, `systemctl reload caddy`. Certificates use DNS-01 through Cloudflare with `CLOUDFLARE_API_TOKEN`, as the other vhosts on the box do. If port 4210 is taken, change it in the unit and the Caddyfile together.
 
 `www.rowinbot.com` redirects to the apex. No CSP header is set: the app inlines its hydration script and a policy needs separate testing.
 
 ## Check
 
 ```sh
-docker compose -f deploy/ovh/docker-compose.yml ps
-docker logs --tail 50 rowinbot-com
+systemctl status rowinbot.service
+journalctl -u rowinbot.service -n 50 --no-pager
 curl -sI https://rowinbot.com/ | head
 ```
