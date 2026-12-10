@@ -47,4 +47,4 @@ COPY --from=build /myapp/public /myapp/public
 
 ADD . .
 
-CMD ["npm", "start"]
+CMD ["node", "./server.js"]
