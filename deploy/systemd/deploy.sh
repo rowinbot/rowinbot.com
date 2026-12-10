@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run as root on the OVH box. Usage: deploy.sh [git-ref], default origin/main.
+# Run as root. Usage: deploy.sh [git-ref], default origin/main.
 set -eu
 
 REF="${1:-origin/main}"
